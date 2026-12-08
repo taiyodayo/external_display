@@ -6,9 +6,7 @@ import PackageDescription
 let package = Package(
     name: "external_display",
     platforms: [
-        // Scene-lifecycle external display (UIWindowScene /
-        // .windowExternalDisplayNonInteractive) is iOS 16+.
-        .iOS("16.0")
+        .iOS("15.0")
     ],
     products: [
         .library(name: "external-display", targets: ["external_display"])
