@@ -12,7 +12,7 @@ public class ExternalDisplayPlugin: NSObject, FlutterPlugin {
     public static var externalWindow:UIWindow?
 
     // The external display's scene, captured by `ExternalDisplaySceneDelegate`
-    // when iOS connects a `.windowExternalDisplayNonInteractive` scene. Under
+    // when iOS connects a noninteractive external display scene. Under
     // the UIScene lifecycle a UIWindow only renders when bound to its
     // UIWindowScene — the legacy `UIWindow.screen` path is a no-op and the
     // system mirrors instead. Non-nil here == an external display is attached.
@@ -162,7 +162,7 @@ public class ExternalDisplayPlugin: NSObject, FlutterPlugin {
 }
 
 // Scene delegate for the external display. iOS instantiates this for the
-// `.windowExternalDisplayNonInteractive` scene declared in the host app's
+// external-display role declared for this OS version in the host app's
 // Info.plist (UISceneConfigurations). Capturing the scene here is what lets
 // `connect` bind a dedicated UIWindow to it; without it iOS mirrors the phone.
 // @objc(...) pins the runtime class name so Info.plist can name it module-free.
@@ -171,7 +171,13 @@ public class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
     public var window: UIWindow?
 
     public func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        guard session.role == .windowExternalDisplayNonInteractive,
+        let externalRole: UISceneSession.Role
+        if #available(iOS 16.0, *) {
+            externalRole = .windowExternalDisplayNonInteractive
+        } else {
+            externalRole = .windowExternalDisplay
+        }
+        guard session.role == externalRole,
               let windowScene = scene as? UIWindowScene else { return }
         ExternalDisplayPlugin.externalWindowScene = windowScene
         // Report "plugged" to the main isolate; Dart drives connect() in turn.

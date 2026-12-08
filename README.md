@@ -61,6 +61,14 @@ To release the window and its engine instead, so the next `createWindow` starts 
 
 ### iOS
 
+In the host's `Info.plist`, add both external-display roles under
+`UIApplicationSceneManifest` → `UISceneConfigurations`. Use
+`UIWindowSceneSessionRoleExternalDisplay` for iOS 15 and
+`UIWindowSceneSessionRoleExternalDisplayNonInteractive` for iOS 16 and later.
+Set the first configuration of each role to scene class `UIWindowScene` and
+delegate class `ExternalDisplaySceneDelegate`. On iOS 27 and later the main
+view's display listener also registers the required scene accessory.
+
 If you need to use other Flutter plugins (e.g., `path_provider`, `shared_preferences`, etc.) in view created by the `external_display` plugin, you must add the following code to your `AppDelegate.swift`:
 
 ```swift
